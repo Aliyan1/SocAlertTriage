@@ -1,4 +1,4 @@
-name: SOC Alert Triage CI
+name: SOC Alert Triage CI/CD
 
 on:
   push:
@@ -11,10 +11,11 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   docker-build:
-    name: Validate and Build Docker Images
+    name: Build and Publish Docker Images
     runs-on: ubuntu-latest
 
     steps:
@@ -37,5 +38,28 @@ jobs:
       - name: Validate Docker Compose
         run: docker compose config --quiet
 
-      - name: Build Docker images
-        run: docker compose build
+      - name: Login to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/aliyan1/soc-alert-triage-backend:latest
+            ghcr.io/aliyan1/soc-alert-triage-backend:sha-${{ github.sha }}
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/aliyan1/soc-alert-triage-frontend:latest
+            ghcr.io/aliyan1/soc-alert-triage-frontend:sha-${{ github.sha }}
