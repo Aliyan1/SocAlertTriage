@@ -1,0 +1,26 @@
+# Environment secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Database backups
+backups/
+
+# Editor swap files
+*.swp
+*.swo
+.*.sw?
